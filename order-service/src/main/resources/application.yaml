@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: order-service
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      connect-timeout: 2s
+      timeout: 1s
+      lettuce:
+        pool:
+          max-active: 10
+          max-idle: 5
+          min-idle: 2
+          max-wait: 1s
+
+app:
+  streams:
+    orders:
+      stream-key: orders:events
+      dlq-key: orders:dlq
+      max-len: 10000

@@ -1,11 +1,27 @@
 services:
-  app:
+  gateway:
     build:
-      context: ./redis.stream
+      context: ./gateway-service
       dockerfile: Dockerfile
-    container_name: redis-stream-app
+    container_name: gateway-service
     ports:
       - "8900:8080"
+    environment:
+      ORDER_SERVICE_URI: http://order-service:8080
+    depends_on:
+      - order-service
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  order-service:
+    build:
+      context: ./order-service
+      dockerfile: Dockerfile
+    container_name: order-service
     environment:
       REDIS_HOST: redis
       REDIS_PORT: 6379
@@ -13,6 +29,47 @@ services:
       redis:
         condition: service_healthy
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  inventory-service:
+    build:
+      context: ./inventory-service
+      dockerfile: Dockerfile
+    container_name: inventory-service
+    environment:
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  notification-service:
+    build:
+      context: ./notification-service
+      dockerfile: Dockerfile
+    container_name: notification-service
+    environment:
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
   redis:
     image: redis:7.4-alpine
@@ -38,5 +95,6 @@ services:
     depends_on:
       redis:
         condition: service_healthy
+
 volumes:
   redis_data:

@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: gateway-service
+  cloud:
+    gateway:
+      server:
+        webmvc:
+          routes:
+            - id: order-service
+              uri: ${ORDER_SERVICE_URI:http://order-service:8080}
+              predicates:
+                - Path=/api/v1/orders/**
